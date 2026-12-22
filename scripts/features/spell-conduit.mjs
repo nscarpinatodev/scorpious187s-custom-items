@@ -31,6 +31,9 @@
 
 import { MODULE_ID, esc, loc, log, signed } from "../shared.mjs";
 import { luckDiceCancelsOutOfRange } from "../integrations/luck-dice.mjs";
+// Measured the way Luck Dice Automation measures it (the same library function),
+// so the two never disagree about whether a target is in range.
+import { tokenDistance } from "../integrations/lib.mjs";
 
 export const CONDUIT_FLAG = "spellConduit";
 /** On the usage card of a conduit cast, and on the channeled copy itself. */
@@ -326,31 +329,6 @@ function sceneUnits() {
   const aliases = { feet: "ft", foot: "ft", miles: "mi", mile: "mi", meters: "m", meter: "m", metres: "m", metre: "m",
     kilometers: "km", kilometer: "km", kilometres: "km", kilometre: "km" };
   return aliases[raw] ?? "ft";
-}
-
-/**
- * Distance between two tokens' nearest grid spaces, elevation included — measured the way Luck Dice Automation
- * measures it, so the two never disagree about whether a target is in range.
- */
-function tokenDistance(a, b) {
-  a = a?.document ?? a; b = b?.document ?? b;
-  const grid = canvas?.grid;
-  if (!a || !b || !grid || a.parent !== b.parent) return Infinity;
-  const at = (token, point) => ({ ...point, elevation: token.elevation ?? 0 });
-  if (!grid.isGridless && a.getOccupiedGridSpaceOffsets && b.getOccupiedGridSpaceOffsets) {
-    let best = Infinity;
-    for (const oa of a.getOccupiedGridSpaceOffsets()) {
-      for (const ob of b.getOccupiedGridSpaceOffsets()) {
-        const d = grid.measurePath([at(a, grid.getCenterPoint(oa)), at(b, grid.getCenterPoint(ob))]).distance;
-        if (d < best) best = d;
-      }
-    }
-    return best;
-  }
-  // Gridless: centre to centre, less each token's half-size.
-  const center = (t) => t.object?.center ?? { x: t.x + (t.width * grid.size) / 2, y: t.y + (t.height * grid.size) / 2 };
-  const d = grid.measurePath([at(a, center(a)), at(b, center(b))]).distance;
-  return Math.max(0, d - ((a.width + b.width) / 2) * grid.distance + grid.distance);
 }
 
 /**
