@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- **Shared library:** logging and the token distance measurement now come from Scorpious187's Module Library, replacing this module's own copies. The items work as before.
+- **Requires Scorpious187's Module Library 0.4.0.** Foundry offers to update it with this module.
+
 ## 1.0.2
 
 - **Compatibility:** marked as verified for Foundry VTT 14.371 and dnd5e 6.1.2. Nothing in either update changes how the items work, so there are no code changes in this release.
