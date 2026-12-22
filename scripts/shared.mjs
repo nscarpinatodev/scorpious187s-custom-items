@@ -1,6 +1,8 @@
 // ── Scorpious187's Custom Items ───────────────────────────────────────────────
 // Shared constants and helpers. Nothing here touches Foundry globals at import time.
 
+import { makeLogger } from "./integrations/lib.mjs";
+
 export const MODULE_ID = "scorpious187s-custom-items";
 export const LIB_ID = "scorpious187s-lib";
 
@@ -13,14 +15,5 @@ export const loc = (key, data) => data
   ? game.i18n.format(`S187CI.${key}`, data)
   : game.i18n.localize(`S187CI.${key}`);
 
-const fallbackLog = {
-  isDebug: () => false,
-  log:   (...args) => console.log(`${MODULE_ID} |`, ...args),
-  warn:  (...args) => console.warn(`${MODULE_ID} |`, ...args),
-  error: (...args) => console.error(`${MODULE_ID} |`, ...args),
-  debug: () => {}
-};
-
-/** The family logger (scorpious187s-lib), set on init; console until then. */
-export let log = fallbackLog;
-export function setLogger(logger) { log = logger ?? fallbackLog; }
+/** The family logger (scorpious187s-lib). Debug output follows this module's "debug" setting. */
+export const log = makeLogger(MODULE_ID);

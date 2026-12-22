@@ -8,17 +8,13 @@
 // Designed for dnd5e's native rolls with Scorpious187's Luck Dice Automation
 // (integrations/luck-dice.mjs); no Midi-QoL workflow handling.
 //
-// Follows the family's init/ready shape rather than the library's
-// registerModule() bootstrap, which would have to run before the library's
-// API exists (see integrations/lib.mjs).
+// Follows the family's init/ready shape; the library's code is imported
+// through integrations/lib.mjs.
 
-import { LIB_ID, MODULE_ID, loc, log, setLogger } from "./shared.mjs";
-import { libApi } from "./integrations/lib.mjs";
+import { LIB_ID, MODULE_ID, loc, log } from "./shared.mjs";
 import * as spellConduit from "./features/spell-conduit.mjs";
 
 Hooks.once("init", () => {
-  setLogger(libApi()?.utils?.makeLogger?.(MODULE_ID));
-
   game.settings.register(MODULE_ID, "debug", {
     name: "S187CI.Setting.Debug.Name",
     hint: "S187CI.Setting.Debug.Hint",
@@ -42,7 +38,7 @@ Hooks.once("setup", () => spellConduit.installChatResolution());
 Hooks.once("ready", () => {
   // Foundry won't normally enable this module without the library. If it happens anyway, the items still work:
   // only family logging and update notices are lost, so say so to the GM rather than stop.
-  if (!libApi()) {
+  if (!game.modules.get(LIB_ID)?.active) {
     log.warn(`${LIB_ID} is not active — update notices are disabled`);
     if (game.user.isGM) ui.notifications.warn(loc("LibMissing"));
   }
