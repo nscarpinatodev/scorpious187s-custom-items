@@ -13,6 +13,7 @@
 
 import { LIB_ID, MODULE_ID, loc, log } from "./shared.mjs";
 import * as spellConduit from "./features/spell-conduit.mjs";
+import { loadLuckDice } from "./integrations/luck-dice.mjs";
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "debug", {
@@ -42,5 +43,6 @@ Hooks.once("ready", () => {
     log.warn(`${LIB_ID} is not active — update notices are disabled`);
     if (game.user.isGM) ui.notifications.warn(loc("LibMissing"));
   }
+  loadLuckDice();
   log.log("Ready");
 });
